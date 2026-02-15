@@ -21,7 +21,8 @@ namespace SteamGreen.Controllers
             {
                 return BadRequest($"ќжидаетс€ положительный идентификатор дл€ игры ");
             }
-            var result = await _steamApiClient.NewsForApp(gameId).ConfigureAwait(false);
+            var result = await _steamApiClient.NewsForApp(gameId).
+                ConfigureAwait(false);
 
             if (result.Success)
             {

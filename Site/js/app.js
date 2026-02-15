@@ -1,72 +1,88 @@
 const apiBaseUrl = 'https://localhost:7267';
 
-function onLoad() {
-    debugger;
-    alert('Я загружен')
+function  onLoad() {
     document.getElementById('searchPlayer').onclick =  async () => {
         await searchPlayer();
-        alert('Нажми меня'); 
+    };
+
+    document.getElementById('searchGame').onclick =  async () => {
+        await searchGame();
     };
 };
 
 async function searchPlayer()  {
-    debugger;
-    const steamId = document.getElementById('steamId').value.trim();
+    
+    let steamId = document.getElementById('steamId').value.trim();
 
+    if(!steamId){
+        return;
+    }
     // Валидация
+    const url = new URL(`${apiBaseUrl}/${steamId}`);
+    const pathParts = url.pathname.split('/').filter(Boolean);
+    steamId = pathParts [pathParts.length - 1];
+
     if (!_validateSteamId(steamId)) {
-        _showError('Пожалуйста, введите корректный SteamID (17 цифр)');
+        _showError('Please enter a valid SteamID or link');
         return;
     }
     _setLoading(true);
     try {
-        debugger;
+        
         const response = await fetch(`${apiBaseUrl}/Steam/PlayerData?playerId=${steamId}`);
         
         if (!response.ok) {
-            throw new Error(`Ошибка сервера: ${response.status}`);
+            throw new Error(`Eror server: ${response.status}`);
         }
         console.log(response);
         const data = await response.json();
-        /*_displayResult(data);*/
+        
         const player = data?.response?.players.length > 0 ? data?.response?.players[0] : undefined;
+
+
+        const CardResultPlayer = document.getElementById('CardResultPlayer');
+        if (player !== null){
+            CardResultPlayer.classList.remove('display-none')
+        }
+
 
         if(!player){
             console.log('player is undefined');
             return;
         }
-        fillElementById('cardBodyAvatarId', (element) => {
+        _fillElementById('cardBodyAvatarId', (element) => {
             element.setAttribute('src', player.avatarfull || player.avatar || 'https://via.placeholder.com/184x184?text=No+Image');
         });
 
-        fillElementById('cardBodyRealNameId', (element) => {
+        _fillElementById('cardBodyRealNameId', (element) => {
             element.innerText  = player.personaname || player.personename || 'Не указано';
         });
-        fillElementById('cardBodySteamId', (element) => {
+        _fillElementById('cardBodySteamId', (element) => {
             element.innerText = player.steamid
         });
-         fillElementById('cardBodyPersonaState', (element) => {
+         _fillElementById('cardBodyPersonaState', (element) => {
             element.innerText = _getPersonaStateText(player.personastate)
         });
-         fillElementById('cardBodyPersonaState', (element) => {
+         _fillElementById('cardBodyCountryCode', (element) => {
             element.innerText = player.loccountrycode || player.countrycode || 'Не указана'
         });  
-         fillElementById('cardBodyPersonaState', (element) => {
+         _fillElementById('cardBodyProfileState', (element) => {
             element.innerText = player.profilestate === 1 ? 'Настроен' : 'Не настроен'
         });
 
         const cardBodyProfileUrl = document.getElementById('cardBodyProfileUrlId');
         if (player.profileurl && cardBodyProfileUrl) {
-            cardBodyProfileUrl.remove('display-none');
+            cardBodyProfileUrl.classList.remove('display-none');
             const a = cardBodyProfileUrl.getElementsByTagName('a');
             if(a && a.length > 0){
                 a[0].setAttribute('href', player.profileurl);
             }
         }
         else{
-            cardBodyProfileUrl.add('display-none');
+            cardBodyProfileUrl.classList.add('display-none');
         }
         
+       
 
         
     } catch (error) {
@@ -74,6 +90,13 @@ async function searchPlayer()  {
         _showError(`Не удалось получить данные: ${error.message}`);
     } finally {
         _setLoading(false);
+    }
+}
+
+function _fillElementById(elementId, setFunc){
+    const element = document.getElementById(elementId);
+    if(element){
+        setFunc(element);
     }
 }
 
@@ -89,7 +112,6 @@ function _validateSteamId(steamId) {
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>`;
 }
-
 
 function _setLoading(isLoading) {
     const searchText = document.getElementById('searchText');
@@ -107,7 +129,6 @@ function _setLoading(isLoading) {
     }
 }
 
-
 function _displayResult(data) {
     console.log('Raw data:', data);
     const player = data?.response?.players.length > 0 ? data?.response?.players[0] : undefined;
@@ -118,64 +139,6 @@ function _displayResult(data) {
         return;
     }
     _renderPlayerCard(player);
-}
-
-function _renderPlayerCard(player) {
-    const resultDiv = document.getElementById('result');
-    debugger;
-
-   
-    resultDiv.innerHTML = `
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">Информация об игроке</h4>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <!-- Аватар -->
-                    <div class="col-md-3 text-center">
-                        <img src="${player.avatarfull || player.avatar || 'https://via.placeholder.com/184x184?text=No+Image'}" 
-                             alt="Аватар" 
-                             class="img-fluid rounded mb-3"
-                             onerror="this.src='https://via.placeholder.com/184x184?text=No+Image'">
-                        <h5>${player.personaname || player.personename || 'Не указано'}</h5>
-                        ${player.realname ? `
-                        <p class="text-muted">${player.realname}</p>` : ''}
-                    </div>
-                    
-                    <!-- Информация -->
-                    <div class="col-md-9">
-                        <div class="row">
-                            <div class="col-6">
-                                <strong>SteamID:</strong>
-                                <p class="text-break">${player.steamid}</p>
-                            </div>
-                            <div class="col-6">
-                                <strong>Статус:</strong>
-                                <p>${_getPersonaStateText(player.personastate)}</p>
-                            </div>
-                            <div class="col-6">
-                                <strong>Страна:</strong>
-                                <p>${player.loccountrycode || player.countrycode || 'Не указана'}</p>
-                            </div>
-                            <div class="col-6">
-                                <strong>Профиль:</strong>
-                                <p>${player.profilestate === 1 ? 'Настроен' : 'Не настроен'}</p>
-                            </div>
-                        </div>
-                        
-                        ${player.profileurl ? `
-                            <div class="mt-3">
-                                <a href="${player.profileurl}" target="_blank" class="btn btn-outline-primary">
-                                    Открыть профиль Steam
-                                </a>
-                            </div>
-                        ` : ''}
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
 }
 
 function  _getPersonaStateText(state) {
@@ -195,4 +158,106 @@ function _formatTimestamp(timestamp) {
     return new Date(timestamp * 1000).toLocaleDateString('ru-RU');
 }
 
+async function searchGame()  {
+    
+    const steamGameId = document.getElementById('steamGameId').value.trim();
 
+    // Валидация
+    // const url = new URL(steamGameId);
+    // const match = url.match(/\/app\/(\d+)/);
+    // const gameId = match ? match[1] : null;
+    
+
+    // if (!_validateSteamId(steamGameId)) {
+    //     _showError('Please enter a valid gameId or link');
+    //     return;
+    // }
+    _setLoading(true);
+    try {
+        
+        const appnews = await fetch(`${apiBaseUrl}/Steam/Newscity?gameId=${steamGameId}`);
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = '';
+
+        if (!appnews.ok) {
+            throw new Error(`Server error: ${appnews.status}`);
+        }
+        console.log(appnews);
+
+        const data = await appnews.json();
+        
+        const game = data?.appnews?.newsitems ??  [];
+
+        const cardresult = document.getElementById('CardResultGame');
+        
+        if (game.length > 0){
+            cardresult.classList.remove('display-none')
+            const item = game[0]; 
+        
+        
+
+        _fillElementById('cardBodyTitle', (element) => {
+            element.innerText  = item.title;
+        });
+        _fillElementById('cardBodyAuthor', (element) => {
+            element.innerText = item.author || 'Steam'
+        });
+         _fillElementById('cardBodyFeedlabel', (element) => {
+            element.innerText = item.feedlabel
+        });
+         _fillElementById('cardBodyContents', (element) => {
+            element.innerHTML = item.contents
+        });  
+        _fillElementById('cardBodyURL', (element) => {
+            element.setAttribute('href', item.url);
+        });
+
+        }else{
+            console.log('game is empty');
+            return;
+        }
+
+    } catch (error) {
+        console.error('Error:', error);
+        _showError(`Не удалось получить данные: ${error.message}`);
+    } finally {
+        _setLoading(false);
+    }
+}
+
+ function _showError(message) {
+    const resultDiv = document.getElementById('result');
+    resultDiv.innerHTML = `
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>Ошибка!</strong> ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+}
+
+function _setLoading(isLoading) {
+    const searchText = document.getElementById('searchText');
+    const searchSpinner = document.getElementById('searchSpinner');
+    const searchButton = document.getElementById('searchGame');
+    
+    if (isLoading) {
+        searchText.textContent = 'search...';
+        searchSpinner.classList.remove('d-none');
+        searchButton.disabled = true;
+    } else {
+        searchText.textContent = 'search game';
+        searchSpinner.classList.add('d-none');
+        searchButton.disabled = false;
+    }
+}
+
+function _displayResult(data) {
+    console.log('Raw data:', data);
+    const game = data?.response?.games.length > 0 ? data?.response?.games[0] : undefined;
+    // Универсальная проверка на пустые данные
+    if (!game) {
+        _showError('Game data is null or undefined');
+        console.log('Game data is null or undefined');
+        return;
+    }
+    _renderGameCard(game);
+}

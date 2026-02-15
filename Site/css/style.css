@@ -1,24 +1,27 @@
 body {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    min-height: 100vh;
+    background: linear-gradient(135deg, #ceaaeb 0%, #d1ade2 100%);
+    min-height: 200vh;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .container {
     padding: auto;
+    
 }
 
 .card {
     border: none;
-    border-radius: 15px;
+    border-radius: 20px;
+    margin-bottom: 2%;
 }
 
 .btn-primary {
     background: linear-gradient(45deg, #667eea, #764ba2);
     border: none;
-    border-radius: 80px;
+    border-radius: 100px;
     padding: 12px;
-    font-weight: 600;
+    font-weight: 700;
+    margin-top: 0.4%
 }
 
 
@@ -26,30 +29,67 @@ body {
     background: linear-gradient(45deg, #5a6fd8, #6a4190);
     transform: translateY(-2px);
     transition: all 0.3s ease;
+    
 }
 
 .form-control {
     border-radius: auto;
     padding: auto;
     border: auto solid #2c85a1;
+    
 }
 
 .form-control:focus {
     border-color: #667eea;
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    
 }
 
 .alert {
     border-radius: 10px;
     border: none;
+    
 }
 
 .img-fluid {
-    max-width: 184px;
+    max-width: 184;
     border: 3px solid #667eea;
+    
 }
-
 
 .display-none{
     display:  none;
+}
+
+.bg-primary {
+    background-color: rgb(160, 98, 241) !important;
+}
+
+.form-text {
+    margin-top: 0.5%;
+    font-size: 91%;
+    color: #4a4e4f;
+}
+.text-muted {
+    --bs-text-opacity: 1;
+    color: rgb(33, 168, 183) !important;
+    
+}
+
+#cardBodyURL {
+    color: #66c0f4 !important; /* Светло-синий цвет Steam */
+    border-color: #66c0f4 !important;
+}
+
+
+#cardBodyURL:hover {
+    background-color: #66c0f4 !important;
+    color: #1b2838 !important; /* Темный текст на светлом фоне */
+}
+
+#searchGame {
+    margin-bottom: 2%;
+}
+.text-white {
+    background-color: rgb(128, 36, 149) !important;
 }
