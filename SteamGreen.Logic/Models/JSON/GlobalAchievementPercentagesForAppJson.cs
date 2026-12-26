@@ -30,6 +30,10 @@ namespace SteamGreen.Logic.Models.JSON
         public string? Name {get;set;}
 
         [JsonPropertyName("percent")]
-        public string? Percent { get;set;}
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
+        public double? Percent { get;set;}
+
+        [JsonPropertyName("icon")]
+        public string? Icon { get;set;}
     }
 }

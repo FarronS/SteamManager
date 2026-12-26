@@ -7,7 +7,8 @@ namespace SteamGreen.Logic.Interfaces
     {
         
         Task<SteamAPiResponse<GlobalAchievementPercentagesForAppJson>> GlobalAchievementPercentagesForApp(long gameId);
-        Task<SteamAPiResponse<NewsForAppJson>> NewsForApp(long gameId);
+        Task<SteamAPiResponse<GetSchemaForGameJson>> GetSchemaForGame(long gameId);
+        Task<SteamAPiResponse<NewsForAppJson>> NewsForApp(long gameId, int count);
         Task<SteamAPiResponse<GetPlayerSummariesJson>> GetPlayerSummaries(long playerId);
     }
 }

@@ -15,20 +15,22 @@ namespace SteamGreen.Controllers
         }
 
         [HttpGet("Newscity")]
-        public async Task<ActionResult> Get([FromQuery] long gameId)
+        public async Task<ActionResult> Get([FromQuery] long gameId, [FromQuery] int count = 1)
         {
             if (gameId < 0)
             {
-                return BadRequest($"Ожидается положительный идентификатор для игры ");
+                return BadRequest($"РћР¶РёРґР°РµС‚СЃСЏ РїРѕР»РѕР¶РёС‚РµР»СЊРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РґР»СЏ РёРіСЂС‹ ");
             }
-            var result = await _steamApiClient.NewsForApp(gameId).
+
+            // count вЂ” РєРѕР»РёС‡РµСЃС‚РІРѕ РЅРѕРІРѕСЃС‚РµР№, РєРѕС‚РѕСЂРѕРµ Р·Р°РїСЂР°С€РёРІР°РµС‚ РєР»РёРµРЅС‚ (РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ 3)
+            var result = await _steamApiClient.NewsForApp(gameId, count).
                 ConfigureAwait(false);
 
             if (result.Success)
             {
                 return Ok(result.Response);
             }
-            return Problem("Ошибка получения данных из сервиса Steam");
+            return Problem("РћС€РёР±РєР° РїРѕР»СѓС‡РµРЅРёСЏ РґР°РЅРЅС‹С… РёР· СЃРµСЂРІРёСЃР° Steam");
         }
 
         [HttpGet("Achievement")]
@@ -36,15 +38,35 @@ namespace SteamGreen.Controllers
         {
             if (gameId < 0)
             {
-                return BadRequest($"Ожидается положительный идентификатор для игры ");
+                return BadRequest($"РћР¶РёРґР°РµС‚СЃСЏ РїРѕР»РѕР¶РёС‚РµР»СЊРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РґР»СЏ РёРіСЂС‹ ");
             }
             var result = await _steamApiClient.GlobalAchievementPercentagesForApp(gameId).ConfigureAwait(false);
 
             if (result.Success)
             {
+                var schema = await _steamApiClient.GetSchemaForGame(gameId).ConfigureAwait(false);
+                var achievements = result.Response?.AchievementPercentages?.Achievements;
+                var schemaAchievements = schema.Response?.Game?.AvailableGameStats?.Achievements;
+
+                if (achievements != null && schemaAchievements != null)
+                {
+                    var icons = schemaAchievements
+                        .Where(a => a.Name != null)
+                        .GroupBy(a => a.Name!)
+                        .ToDictionary(g => g.Key, g => g.First().Icon);
+
+                    foreach (var achievement in achievements)
+                    {
+                        if (achievement.Name != null && icons.TryGetValue(achievement.Name, out var icon))
+                        {
+                            achievement.Icon = icon;
+                        }
+                    }
+                }
+
                 return Ok(result.Response);
             }
-            return Problem("Ошибка получения данных из сервиса Steam");
+            return Problem("РћС€РёР±РєР° РїРѕР»СѓС‡РµРЅРёСЏ РґР°РЅРЅС‹С… РёР· СЃРµСЂРІРёСЃР° Steam");
         }
 
         [HttpGet("PlayerData")]
@@ -52,7 +74,7 @@ namespace SteamGreen.Controllers
         {
             if (playerId < 0)
             {
-                return BadRequest($"Ожидается положительный идентификатор для игрока ");
+                return BadRequest($"РћР¶РёРґР°РµС‚СЃСЏ РїРѕР»РѕР¶РёС‚РµР»СЊРЅС‹Р№ РёРґРµРЅС‚РёС„РёРєР°С‚РѕСЂ РґР»СЏ РёРіСЂРѕРєР° ");
             }
             var result = await _steamApiClient.GetPlayerSummaries(playerId).ConfigureAwait(false);
 
@@ -60,7 +82,7 @@ namespace SteamGreen.Controllers
             {
                 return Ok(result.Response);
             }
-            return Problem("Ошибка получения данных из сервиса Steam");
+            return Problem("РћС€РёР±РєР° РїРѕР»СѓС‡РµРЅРёСЏ РґР°РЅРЅС‹С… РёР· СЃРµСЂРІРёСЃР° Steam");
         }
     }
 }

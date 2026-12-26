@@ -9,7 +9,7 @@ namespace SteamGreen.Logic.Handlers
     //76561199413250631
     //http://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=440&format=json
     //http://api.steampowered.com/ISteamNews/GetNewsForApp/v0002/?appid=440&count=3&maxlength=300&format=json
-    //http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=DD9AE971DF0885AFA38C7260CC54CCE1&steamids=(id)
+    //http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key={_config.ApiKey}&steamids=(id)
     public class SteamApiClient: ISteamApiClient
     {
         private readonly SteamApiClientOption _config;
@@ -19,7 +19,8 @@ namespace SteamGreen.Logic.Handlers
         }
         public async Task<SteamAPiResponse<GetPlayerSummariesJson>> GetPlayerSummaries(long playerId)
         {
-            string url = $"ISteamUser/GetPlayerSummaries/v0002/?key=DD9AE971DF0885AFA38C7260CC54CCE1&steamids={playerId}";
+            
+            string url = $"ISteamUser/GetPlayerSummaries/v0002/?key={_config.ApiKey}&steamids={playerId}";
             return await SendGetApiRequest<GetPlayerSummariesJson>(url).ConfigureAwait(false);
         }
         public async Task<SteamAPiResponse<GlobalAchievementPercentagesForAppJson>> GlobalAchievementPercentagesForApp(long gameId)
@@ -27,9 +28,15 @@ namespace SteamGreen.Logic.Handlers
             string url = $"ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid={gameId}&format=json";
             return await SendGetApiRequest<GlobalAchievementPercentagesForAppJson>(url).ConfigureAwait(false);
         }
-        public async Task<SteamAPiResponse<NewsForAppJson>> NewsForApp(long gameId)
+        public async Task<SteamAPiResponse<GetSchemaForGameJson>> GetSchemaForGame(long gameId)
         {
-            string url = $"ISteamNews/GetNewsForApp/v0002/?appId={gameId}&count=3&maxlength=300&format=json";
+            string url = $"ISteamUserStats/GetSchemaForGame/v2/?key={_config.ApiKey}&appid={gameId}&l=english";
+            return await SendGetApiRequest<GetSchemaForGameJson>(url).ConfigureAwait(false);
+        }
+        public async Task<SteamAPiResponse<NewsForAppJson>> NewsForApp(long gameId, int count)
+        {
+            
+            string url = $"ISteamNews/GetNewsForApp/v0002/?appid={gameId}&count={count}&maxlength=300&format=json";
             return await SendGetApiRequest<NewsForAppJson>(url).ConfigureAwait(false);
         }
 

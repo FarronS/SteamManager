@@ -44,10 +44,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// UseCors должен идти до UseAuthorization и MapControllers
+app.UseCors();
+
 app.UseAuthorization();
 
 app.MapControllers();
-
-app.UseCors();
 
 app.Run();
